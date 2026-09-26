@@ -248,3 +248,17 @@ Start with the P1 sync-regression repair under Research-Driven Additions, then t
   Touches: extension/manifest.json; extension/bridge.js; extension/background.js; Build-Extension.ps1.
   Acceptance: when the supported floor is raised, the alias shim is removed and structured-clone serialization is enabled, with the bridge↔worker contract tests unchanged in behaviour and the README support matrix updated to the new floor.
   Complexity: S
+
+## Issue Intake (2026-09-26)
+
+Open GitHub issues checked against this list on 2026-09-26. One open issue, not on the list before, and it is a full breakage on current Chrome.
+
+### P1
+
+- [ ] P1: Watch page freezes with a tinted overlay on Chrome 154, no video plays (issue #5)
+  Reported: ZJOnTarget, 2026-09-25, v0.8.2 userscript build, Chrome 154 on macOS and on Windows 11, bug.
+  Why: after the latest Chrome update, opening any watch page leaves the UI tinted and nothing is clickable; no video can be played. The pasted diagnostics show a healthy engine: injection at document-start after 248 ms, remote Default Rule Library verified with Ed25519 on 2026-09-05, filter version 2026-09-25, last sync 2026-09-25T19:33. So the rules apply and something the script draws (the tinted layer reads like the ad-overlay dimmer or a modal guard left on) or a blocked request YouTube now requires is holding the page.
+  Next: reproduce on Chrome 154 with Playwright; disable the rule library groups one at a time to find the one that leaves the dimmer on; check whether a rule now blocks a request that the 154-era player waits on; ship a hot fix and a rule-library update. Add a watchdog: if the dimmer is still up 3 s after the player reports ready, remove it and log a diagnostic.
+  Acceptance: watch pages on Chrome 154 (userscript and extension builds) play with the overlay gone within a second of load; the diagnostic export names the rule group that caused it.
+  Evidence: https://github.com/SysAdminDoc/YoutubeAdblock/issues/5
+  Complexity: M
